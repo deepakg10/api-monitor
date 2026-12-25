@@ -98,9 +98,30 @@ def test_nothing_listening():
 
 def point_to_localhost(monkeypatch):
     async def local(*args):
-        return "127.0.0.1"
+        return ["127.0.0.1"]
 
     monkeypatch.setattr(checker, "resolve", local)
+
+
+def test_second_address_is_tried_when_the_first_does_not_answer(monkeypatch, web):
+    async def both(*args):
+        return ["127.0.0.2", "127.0.0.1"]
+
+    monkeypatch.setattr(checker, "resolve", both)
+    assert check(web + "/200").ok
+    assert check(web + "/503").status_code == 503
+
+
+def test_one_address_of_each_kind_is_used(monkeypatch):
+    async def main():
+        async def several(*args, **kwargs):
+            found = ["2606:4700::1", "2606:4700::2", "8.8.8.8", "8.8.4.4"]
+            return [(0, 0, 0, "", (address, 80)) for address in found]
+
+        monkeypatch.setattr(asyncio.get_running_loop(), "getaddrinfo", several)
+        assert await resolve("both.example", 80, False) == ["2606:4700::1", "8.8.8.8"]
+
+    asyncio.run(main())
 
 
 def trusting(ca):

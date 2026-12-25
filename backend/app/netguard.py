@@ -40,10 +40,10 @@ def is_public(address: str) -> bool:
     return ip.is_global and not ip.is_multicast
 
 
-async def resolve(host: str, port: int, allow_private: bool) -> str:
-    """Returns the exact address to connect to.
+async def resolve(host: str, port: int, allow_private: bool) -> list[str]:
+    """Returns the exact addresses to try: the first one of each kind (IPv6 and IPv4).
 
-    The caller must connect to this address and not look the name up again. Otherwise a
+    The caller must connect to these addresses and not look the name up again. Otherwise a
     hostile DNS server could answer with a public address here and an internal one later.
     """
     loop = asyncio.get_running_loop()
@@ -54,4 +54,7 @@ async def resolve(host: str, port: int, allow_private: bool) -> str:
     addresses = [str(item[4][0]) for item in found]
     if not allow_private and not all(is_public(a) for a in addresses):
         raise BlockedTarget("Private and internal addresses are not allowed.")
-    return addresses[0]
+    by_kind: dict[bool, str] = {}
+    for address in addresses:
+        by_kind.setdefault(":" in address, address)
+    return list(by_kind.values())

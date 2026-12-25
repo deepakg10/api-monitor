@@ -76,7 +76,7 @@ Run the server with `--reload` in one terminal and `npm run dev` in `frontend` i
 
 | Part | Tests | Command |
 |---|---|---|
-| Server | 77 (97% coverage) | `cd backend`, `pip install -r requirements-dev.txt`, `pytest` |
+| Server | 79 (97% coverage) | `cd backend`, `pip install -r requirements-dev.txt`, `pytest` |
 | Web page | 10 | `cd frontend`, `npm test` |
 
 The server tests fail if coverage drops below 90%. GitHub Actions runs all tests on every push, together with a linter, a security scan (Bandit), checks for known vulnerabilities (pip-audit, npm audit) and a Docker build.
@@ -119,7 +119,7 @@ Everything except `health` and `login` needs the session cookie. Requests that c
 
 ## Security
 
-- **Internal services are protected (SSRF).** Private, local and cloud metadata addresses are refused. The server connects to the exact address it has checked, so changing DNS answers cannot get around this. Redirects are not followed.
+- **Internal services are protected (SSRF).** Private, local and cloud metadata addresses are refused. The server connects only to addresses it has checked, so changing DNS answers cannot get around this. Redirects are not followed.
 - TLS certificates are always verified.
 - The session cookie is `HttpOnly` and `SameSite=Strict`. Only a hash of it is stored.
 - Login attempts are limited to 5 per minute and address.
