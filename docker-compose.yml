@@ -1,0 +1,19 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000" # reachable from this computer only
+    env_file:
+      - path: backend/.env
+        required: true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      DATABASE_PATH: /data/monitor.db
+    volumes:
+      - data:/data
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+volumes:
+  data:
